@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prime Car - Login / Sign In</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; }
+        body { background: #F8FAFC; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+        .auth-box { background: #fff; width: 100%; max-width: 420px; padding: 32px; border-radius: 16px; border: 1px solid #E2E8F0; }
+        .brand { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; text-decoration: none; color: #0F172A; font-weight: 700; font-size: 20px; }
+        .brand-logo { width: 32px; height: 32px; border-radius: 8px; background: #2563EB; color: #fff; display: flex; align-items: center; justify-content: center; }
+        h2 { font-size: 22px; margin-bottom: 6px; color: #0F172A; }
+        p { font-size: 13px; color: #64748B; margin-bottom: 20px; }
+        .form-group { margin-bottom: 14px; }
+        label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: #0F172A; }
+        input { width: 100%; padding: 10px 14px; border: 1px solid #E2E8F0; border-radius: 8px; font-size: 14px; }
+        .btn-submit { width: 100%; padding: 11px; border: none; border-radius: 8px; background: #2563EB; color: white; font-weight: 600; font-size: 14px; cursor: pointer; margin-top: 6px; }
+        .switch-mode { margin-top: 16px; text-align: center; font-size: 13px; color: #64748B; }
+        .switch-mode a { color: #2563EB; text-decoration: none; font-weight: 600; }
+    </style>
+</head>
+<body>
+    <div class="auth-box">
+        <a href="/listing" class="brand"><div class="brand-logo">P</div><span>Prime Car</span></a>
+        <h2 id="title">Log In</h2>
+        <p id="subtitle">Enter your account credentials.</p>
+
+        <form id="authForm" onsubmit="submitAuth(event)">
+            <div class="form-group" id="fullNameGroup" style="display:none;">
+                <label>Full Name</label>
+                <input type="text" id="fullName" placeholder="">
+            </div>
+            <div class="form-group">
+                <label>Email</label>
+                <input type="email" id="email" required placeholder="Email">
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" id="password" required placeholder="••••••••">
+            </div>
+            <button type="submit" class="btn-submit" id="submitBtn">Log In</button>
+        </form>
+
+        <div class="switch-mode" id="switchText"></div>
+    </div>
+
+    <script>
+        const params = new URLSearchParams(window.location.search);
+        const mode = params.get('mode') === 'signin' ? 'signin' : 'login';
+
+        if (mode === 'signin') {
+            document.getElementById('title').innerText = 'Sign In';
+            document.getElementById('subtitle').innerText = 'Create a new account to manage listings.';
+            document.getElementById('fullNameGroup').style.display = 'block';
+            document.getElementById('submitBtn').innerText = 'Sign In';
+            document.getElementById('switchText').innerHTML = 'Already have an account? <a href="/login?mode=login">Log In</a>';
+        } else {
+            document.getElementById('switchText').innerHTML = 'Don’t have an account? <a href="/login?mode=signin">Sign In</a>';
+        }
+
+        async function submitAuth(e) {
+            e.preventDefault();
+            const endpoint = mode === 'signin' ? '/api/auth/register' : '/api/auth/login';
+            const payload = {
+                fullName: document.getElementById('fullName').value,
+                email: document.getElementById('email').value,
+                password: document.getElementById('password').value
+            };
+
+            const res = await fetch(endpoint, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            const data = await res.json();
+
+            if (!res.ok) {
+                alert(data.message || 'Authentication failed');
+                return;
+            }
+
+            localStorage.setItem('dashiq_user', JSON.stringify(data.user || { email: payload.email }));
+            alert(data.message);
+            window.location.href = '/listing';
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prime Car - Settings</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <aside class="sidebar">
+        <a href="/dashboard" class="brand"><div class="brand-logo">P</div><span class="brand-name">Prime Car</span></a>
+        <div class="menu-label">Menu</div>
+        <ul class="nav-list">
+            <li><a href="/dashboard" class="nav-link"><i class="fa-solid fa-border-all"></i><span>Dashboard</span></a></li>
+            <li><a href="/listing" class="nav-link"><i class="fa-solid fa-car"></i><span>Listing</span></a></li>
+            <li><a href="/calendar" class="nav-link"><i class="fa-regular fa-calendar"></i><span>Calendar</span></a></li>
+            <li><a href="/tracking" class="nav-link"><i class="fa-solid fa-location-crosshairs"></i><span>Tracking</span></a></li>
+        </ul>
+        <div class="menu-label">Other Menu</div>
+        <ul class="nav-list">
+            <li><a href="/search" class="nav-link"><i class="fa-solid fa-magnifying-glass"></i><span>Search</span></a></li>
+            <li><a href="/settings" class="nav-link active"><i class="fa-solid fa-gear"></i><span>Settings</span></a></li>
+            <li><a href="/help" class="nav-link"><i class="fa-regular fa-circle-question"></i><span>Help Center</span></a></li>
+        </ul>
+    </aside>
+
+    <div class="main-wrapper">
+        <header class="topbar">
+            <div class="search-box"><i class="fa-solid fa-magnifying-glass"></i><input type="text" id="topSearchInput" placeholder="Search cars, brands..."></div>
+            <div class="auth-actions">
+                <a href="/login?mode=login" class="btn-login">Log In</a>
+                <a href="/login?mode=signin" class="btn-signin">Sign In</a>
+            </div>
+        </header>
+
+        <main class="content">
+            <div class="page-header"><div class="page-title"><h1>Settings</h1><p>Manage workspace settings</p></div></div>
+            <div class="card-container">
+                <form onsubmit="saveSettings(event)">
+                    <div class="form-group"><label>Workspace Name</label><input type="text" id="wsName" value="     Prime Car Center "></div>
+                    <div class="form-group"><label>Currency</label><select id="wsCurr"><option value="USD">USD</option><option value="KHR">KHR</option></select></div>
+                    <button type="submit" class="btn-signin">Save Settings</button>
+                </form>
+            </div>
+        </main>
+    </div>
+
+    <script src="/js/app.js"></script>
+    <script>
+        const savedCfg = JSON.parse(localStorage.getItem('dashiq_settings') || '{}');
+        if (savedCfg.wsName) document.getElementById('wsName').value = savedCfg.wsName;
+        if (savedCfg.wsCurr) document.getElementById('wsCurr').value = savedCfg.wsCurr;
+
+        function saveSettings(e) {
+            e.preventDefault();
+            localStorage.setItem('dashiq_settings', JSON.stringify({
+                wsName: document.getElementById('wsName').value,
+                wsCurr: document.getElementById('wsCurr').value
+            }));
+            alert('Settings saved!');
+        }
+    </script>
+</body>
+</html>

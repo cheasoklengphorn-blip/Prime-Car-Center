@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prime Car - Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <aside class="sidebar">
+        <a href="/dashboard" class="brand"><div class="brand-logo">P</div><span class="brand-name"> Prime Car </span></a>
+        <div class="menu-label">Menu</div>
+        <ul class="nav-list">
+            <li><a href="/dashboard" class="nav-link active"><i class="fa-solid fa-border-all"></i><span>Dashboard</span></a></li>
+            <li><a href="/listing" class="nav-link"><i class="fa-solid fa-car"></i><span>Listing</span></a></li>
+            <li><a href="/calendar" class="nav-link"><i class="fa-regular fa-calendar"></i><span>Calendar</span></a></li>
+            <li><a href="/tracking" class="nav-link"><i class="fa-solid fa-location-crosshairs"></i><span>Tracking</span></a></li>
+        </ul>
+        <div class="menu-label">Other Menu</div>
+        <ul class="nav-list">
+            <li><a href="/search" class="nav-link"><i class="fa-solid fa-magnifying-glass"></i><span>Search</span></a></li>
+            <li><a href="/settings" class="nav-link"><i class="fa-solid fa-gear"></i><span>Settings</span></a></li>
+            <li><a href="/help" class="nav-link"><i class="fa-regular fa-circle-question"></i><span>Help Center</span></a></li>
+        </ul>
+    </aside>
+
+    <div class="main-wrapper">
+        <header class="topbar">
+            <div class="search-box"><i class="fa-solid fa-magnifying-glass"></i><input type="text" id="topSearchInput" placeholder="Search cars, brands..."></div>
+            <div class="auth-actions">
+                <a href="/login?mode=login" class="btn-login">Log In</a>
+                <a href="/login?mode=signin" class="btn-signin">Sign In</a>
+            </div>
+        </header>
+
+        <main class="content">
+            <div class="page-header">
+                <div class="page-title"><h1>Dashboard</h1><p> Live summary of your car listings, sales , and bookings ( ពេលវេលាជាក់ស្តែងការដាក់លក់រថយន្ត ការលក់ និងការកក់របស់អ្នក ​) </p></div>
+            </div>
+            <div class="stats-grid">
+                <div class="stat-box"><h4>Available Cars ( រថយន្តដែលមាន ) </h4><div class="num" id="statCars">-</div></div>
+                <div class="stat-box"><h4>Total Inventory Value ( តម្លៃសរុបនៃទំនិញក្នុងស្តុក )  </h4><div class="num" id="statRevenue">-</div></div>
+                <div class="stat-box"><h4>Active Bookings ( ការកក់ដែលកំពុងដំណើរការ )</h4><div class="num" id="statBookings">-</div></div>
+            </div>
+            <div class="card-container">
+                <h2>Recent Car Listings ( បញ្ជីរថយន្តថ្មីៗ ) </h2>
+                <div id="recentList" style="margin-top:12px;color:var(--text-gray);line-height:1.9;">Loading...</div>
+            </div>
+        </main>
+    </div>
+
+    <script src="/js/app.js"></script>
+    <script>
+        fetch('/api/stats')
+            .then(res => res.json())
+            .then(data => {
+                document.getElementById('statCars').innerText = data.availableCars;
+                document.getElementById('statRevenue').innerText = '$' + data.monthlyRevenue.toLocaleString();
+                document.getElementById('statBookings').innerText = data.activeBookings;
+                document.getElementById('recentList').innerHTML = data.recentCars
+                    .map(c => `• <strong>${c.title}</strong> — $${c.price.toLocaleString()} (${c.seller})`)
+                    .join('<br>');
+            });
+    </script>
+</body>
+</html>

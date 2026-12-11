@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prime Car - Search</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <aside class="sidebar">
+        <a href="/dashboard" class="brand"><div class="brand-logo">P</div><span class="brand-name">Prime Car</span></a>
+        <div class="menu-label">Menu</div>
+        <ul class="nav-list">
+            <li><a href="/dashboard" class="nav-link"><i class="fa-solid fa-border-all"></i><span>Dashboard</span></a></li>
+            <li><a href="/listing" class="nav-link"><i class="fa-solid fa-car"></i><span>Listing</span></a></li>
+            <li><a href="/calendar" class="nav-link"><i class="fa-regular fa-calendar"></i><span>Calendar</span></a></li>
+            <li><a href="/tracking" class="nav-link"><i class="fa-solid fa-location-crosshairs"></i><span>Tracking</span></a></li>
+        </ul>
+        <div class="menu-label">Other Menu</div>
+        <ul class="nav-list">
+            <li><a href="/search" class="nav-link active"><i class="fa-solid fa-magnifying-glass"></i><span>Search</span></a></li>
+            <li><a href="/settings" class="nav-link"><i class="fa-solid fa-gear"></i><span>Settings</span></a></li>
+            <li><a href="/help" class="nav-link"><i class="fa-regular fa-circle-question"></i><span>Help Center</span></a></li>
+        </ul>
+    </aside>
+
+    <div class="main-wrapper">
+        <header class="topbar">
+            <div class="search-box"><i class="fa-solid fa-magnifying-glass"></i><input type="text" id="topSearchInput" placeholder="Search cars, brands."></div>
+            <div class="auth-actions">
+                <a href="/login?mode=login" class="btn-login">Log In</a>
+                <a href="/login?mode=signin" class="btn-signin">Sign In</a>
+            </div>
+        </header>
+
+        <main class="content">
+            <div class="page-header"><div class="page-title"><h1>Search ( ស្វែងរក ) </h1><p>Filter cars by keyword, transmission, and fuel</p></div></div>
+            <div class="card-container" style="margin-bottom:20px;">
+                <form onsubmit="runSearch(event)" style="display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:12px;align-items:end;">
+                    <div class="form-group" style="margin:0;"><label>Keyword</label><input type="text" id="sKeyword" placeholder="          "></div>
+                    <div class="form-group" style="margin:0;"><label>Transmission</label><select id="sTrans"><option>All</option><option>Auto</option><option>Manual</option></select></div>
+                    <div class="form-group" style="margin:0;"><label>Fuel</label><select id="sFuel"><option>All</option><option>Hybrid</option><option>Diesel</option><option>Petrol</option></select></div>
+                    <button type="submit" class="btn-signin">Search</button>
+                </form>
+            </div>
+            <div class="card-container"><div class="car-grid" id="searchResults"></div></div>
+        </main>
+    </div>
+
+    <script src="/js/app.js"></script>
+    <script>
+        async function runSearch(e) {
+            if (e) e.preventDefault();
+            const q = encodeURIComponent(document.getElementById('sKeyword').value);
+            const transmission = encodeURIComponent(document.getElementById('sTrans').value);
+            const fuel = encodeURIComponent(document.getElementById('sFuel').value);
+            const res = await fetch(`/api/cars?q=${q}&transmission=${transmission}&fuel=${fuel}`);
+            const cars = await res.json();
+            document.getElementById('searchResults').innerHTML = cars.length ? cars.map(c => `
+                <div class="car-card" style="cursor:pointer;" onclick="window.location.href='/car-detail?id=${c.id}'">
+                    <img src="${c.image}" class="car-img" alt="${c.title}">
+                    <div class="car-details">
+                        <div class="car-title">${c.title}</div>
+                        <div class="car-specs"><span>${c.bodyType}</span><span>${c.transmission}</span><span>${c.fuel}</span></div>
+                        <div class="car-price">$ ${Number(c.price).toLocaleString()}</div>
+                    </div>
+                </div>
+            `).join('') : '<p style="color:var(--text-gray);">No matching vehicles.</p>';
+        }
+        runSearch();
+    </script>
+</body>
+</html>

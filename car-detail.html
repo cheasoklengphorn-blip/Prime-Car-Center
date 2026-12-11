@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prime Car - Car Details</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css">
+    <style>
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-gray);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 18px;
+            transition: 0.2s;
+        }
+        .back-btn:hover { color: var(--primary); }
+
+        .detail-layout {
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            gap: 28px;
+            align-items: start;
+        }
+
+        .detail-image-box {
+            background: #F1F5F9;
+            border-radius: 14px;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+        }
+        .detail-image-box img {
+            width: 100%;
+            height: 360px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .detail-badge {
+            display: inline-block;
+            background: #EFF6FF;
+            color: var(--primary);
+            font-size: 12px;
+            font-weight: 600;
+            padding: 5px 12px;
+            border-radius: 20px;
+            margin-bottom: 10px;
+        }
+
+        .detail-title {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .detail-price {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 18px;
+        }
+
+        .spec-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .spec-item {
+            background: var(--bg-main);
+            border: 1px solid var(--border-color);
+            padding: 12px 14px;
+            border-radius: 10px;
+        }
+        .spec-item span {
+            display: block;
+            font-size: 12px;
+            color: var(--text-gray);
+            margin-bottom: 4px;
+        }
+        .spec-item strong {
+            font-size: 14px;
+            color: var(--text-dark);
+        }
+
+        .desc-box {
+            border-top: 1px solid var(--border-color);
+            padding-top: 16px;
+            margin-top: 16px;
+        }
+        .desc-box h3 {
+            font-size: 16px;
+            margin-bottom: 8px;
+        }
+        .desc-box p {
+            font-size: 14px;
+            color: var(--text-gray);
+            line-height: 1.7;
+        }
+
+        .seller-box {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: var(--bg-main);
+            padding: 14px 16px;
+            border-radius: 12px;
+            margin-top: 20px;
+            border: 1px solid var(--border-color);
+        }
+
+        @media (max-width: 992px) {
+            .detail-layout { grid-template-columns: 1fr; }
+            .detail-image-box img { height: 250px; }
+        }
+    </style>
+</head>
+<body>
+    <aside class="sidebar">
+        <a href="/dashboard" class="brand"><div class="brand-logo">P</div><span class="brand-name">Prime Car</span></a>
+        <div class="menu-label">Menu</div>
+        <ul class="nav-list">
+            <li><a href="/dashboard" class="nav-link"><i class="fa-solid fa-border-all"></i><span>Dashboard</span></a></li>
+            <li><a href="/listing" class="nav-link active"><i class="fa-solid fa-car"></i><span>Listing</span></a></li>
+            <li><a href="/calendar" class="nav-link"><i class="fa-regular fa-calendar"></i><span>Calendar</span></a></li>
+            <li><a href="/tracking" class="nav-link"><i class="fa-solid fa-location-crosshairs"></i><span>Tracking</span></a></li>
+        </ul>
+        <div class="menu-label">Other Menu</div>
+        <ul class="nav-list">
+            <li><a href="/search" class="nav-link"><i class="fa-solid fa-magnifying-glass"></i><span>Search</span></a></li>
+            <li><a href="/settings" class="nav-link"><i class="fa-solid fa-gear"></i><span>Settings</span></a></li>
+            <li><a href="/help" class="nav-link"><i class="fa-regular fa-circle-question"></i><span>Help Center</span></a></li>
+        </ul>
+    </aside>
+
+    <div class="main-wrapper">
+        <header class="topbar">
+            <div class="search-box"><i class="fa-solid fa-magnifying-glass"></i><input type="text" id="topSearchInput" placeholder="Search cars, brands..."></div>
+            <div class="auth-actions">
+                <a href="/login?mode=login" class="btn-login">Log In</a>
+                <a href="/login?mode=signin" class="btn-signin">Sign In</a>
+            </div>
+        </header>
+
+        <main class="content">
+            <a href="/listing" class="back-btn"><i class="fa-solid fa-arrow-left"></i> ត្រឡប់ទៅកាន់ Listing វិញ</a>
+
+            <div class="card-container" id="carDetailContainer">
+                <p style="color:var(--text-gray);">កំពុងទាញយកព័ត៌មានរថយន្ត...</p>
+            </div>
+        </main>
+    </div>
+
+    <script src="/js/app.js"></script>
+    <script>
+        const params = new URLSearchParams(window.location.search);
+        const carId = params.get('id');
+
+        async function loadCarDetail() {
+            if (!carId) {
+                document.getElementById('carDetailContainer').innerHTML = '<p>រកមិនឃើញលេខសម្គាល់រថយន្តទេ។</p>';
+                return;
+            }
+
+            const res = await fetch(`/api/cars/${carId}`);
+            if (!res.ok) {
+                document.getElementById('carDetailContainer').innerHTML = '<p>រកមិនឃើញរថយន្តនេះទេ។</p>';
+                return;
+            }
+
+            const car = await res.json();
+            document.title = `DashIQ - ${car.title}`;
+
+            document.getElementById('carDetailContainer').innerHTML = `
+                <div class="detail-layout">
+                    <div>
+                        <div class="detail-image-box">
+                            <img src="${car.image}" alt="${car.title}">
+                        </div>
+
+                        <div class="seller-box">
+                            <div style="display:flex;align-items:center;gap:12px;">
+                                <img src="${car.avatar}" alt="${car.seller}" style="width:42px;height:42px;border-radius:50%;object-fit:cover;">
+                                <div>
+                                    <div style="font-size:12px;color:var(--text-gray);">អ្នកលក់ / Seller</div>
+                                    <strong style="font-size:15px;">${car.seller}</strong>
+                                </div>
+                            </div>
+                            <a href="/calendar" class="btn-signin"><i class="fa-regular fa-calendar-check"></i> កក់ថ្ងៃមើលឡាន (Test Drive)</a>
+                        </div>
+                    </div>
+
+                    <div>
+                        <span class="detail-badge">${car.status} • ${car.location}</span>
+                        <h1 class="detail-title">${car.title}</h1>
+                        <div class="detail-price">$ ${Number(car.price).toLocaleString()}</div>
+
+                        <div class="spec-grid">
+                            <div class="spec-item">
+                                <span><i class="fa-regular fa-calendar"></i> ឆ្នាំផលិត (Year)</span>
+                                <strong>${car.year}</strong>
+                            </div>
+                            <div class="spec-item">
+                                <span><i class="fa-solid fa-gauge-high"></i> ចម្ងាយបើកបរ (Mileage)</span>
+                                <strong>${car.mileage}</strong>
+                            </div>
+                            <div class="spec-item">
+                                <span><i class="fa-solid fa-engine"></i> ម៉ាស៊ីន (Engine)</span>
+                                <strong>${car.engine}</strong>
+                            </div>
+                            <div class="spec-item">
+                                <span><i class="fa-solid fa-palette"></i> ពណ៌ (Color)</span>
+                                <strong>${car.color}</strong>
+                            </div>
+                            <div class="spec-item">
+                                <span><i class="fa-solid fa-gears"></i> ប្រអប់លេខ (Transmission)</span>
+                                <strong>${car.transmission}</strong>
+                            </div>
+                            <div class="spec-item">
+                                <span><i class="fa-solid fa-gas-pump"></i> ប្រភេទប្រេង (Fuel)</span>
+                                <strong>${car.fuel} (${car.bodyType})</strong>
+                            </div>
+                        </div>
+
+                        <div class="desc-box">
+                            <h3>ការរៀបរាប់លម្អិតអំពីរថយន្ត (Description)</h3>
+                            <p>${car.description}</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        loadCarDetail();
+    </script>
+</body>
+</html>

@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prime Car - Listing</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <aside class="sidebar">
+        <a href="/dashboard" class="brand"><div class="brand-logo">P</div><span class="brand-name">Prime Car</span></a>
+        <div class="menu-label">Menu</div>
+        <ul class="nav-list">
+            <li><a href="/dashboard" class="nav-link"><i class="fa-solid fa-border-all"></i><span>Dashboard</span></a></li>
+            <li><a href="/listing" class="nav-link active"><i class="fa-solid fa-car"></i><span>Listing</span></a></li>
+            <li><a href="/calendar" class="nav-link"><i class="fa-regular fa-calendar"></i><span>Calendar</span></a></li>
+            <li><a href="/tracking" class="nav-link"><i class="fa-solid fa-location-crosshairs"></i><span>Tracking</span></a></li>
+        </ul>
+        <div class="menu-label">Other Menu</div>
+        <ul class="nav-list">
+            <li><a href="/search" class="nav-link"><i class="fa-solid fa-magnifying-glass"></i><span>Search</span></a></li>
+            <li><a href="/settings" class="nav-link"><i class="fa-solid fa-gear"></i><span>Settings</span></a></li>
+            <li><a href="/help" class="nav-link"><i class="fa-regular fa-circle-question"></i><span>Help Center</span></a></li>
+        </ul>
+    </aside>
+
+    <div class="main-wrapper">
+        <header class="topbar">
+            <div class="search-box"><i class="fa-solid fa-magnifying-glass"></i><input type="text" id="listingSearchInput" placeholder="Search cars, brands."></div>
+            <div class="auth-actions">
+                <a href="/login?mode=login" class="btn-login">Log In</a>
+                <a href="/login?mode=signin" class="btn-signin">Sign In</a>
+            </div>
+        </header>
+
+        <main class="content">
+            <div class="page-header">
+                <div class="page-title"><h1>Listing</h1><p>Get you latest update for the last 7 days</p></div>
+                <div class="header-actions">
+                    <button class="btn-login" onclick="openAddCarModal()"><i class="fa-solid fa-plus"></i> Add Car</button>
+                    <a href="/api/cars/export" class="btn-export">
+                        <i class="fa-solid fa-file-export"></i>
+                        <span>Export</span>
+                        <i class="fa-solid fa-chevron-down" style="font-size:11px;"></i>
+                    </a>
+                </div>
+            </div>
+
+            <div class="card-container">
+                <div class="container-header">
+                    <h2>Available Cars</h2>
+                    <button class="btn-filter" id="savedFilterBtn" onclick="toggleSavedFilter()">
+                        <i class="fa-solid fa-bars-staggered"></i>
+                        <span id="filterLabel">Filter by: All</span>
+                    </button>
+                </div>
+
+                <div class="car-grid" id="carGrid"></div>
+            </div>
+        </main>
+    </div>
+
+<!-- Modal Add Car (បន្ថែម ឆ្នាំផលិត, ពណ៌, ម៉ាស៊ីន, រូបភាព និងការរៀបរាប់) -->
+    <div class="modal-overlay" id="addCarModal">
+        <div class="modal-card" style="max-width:500px;max-height:90vh;overflow-y:auto;">
+            <button class="close-modal" onclick="closeAddCarModal()">&times;</button>
+            <h2 style="margin-bottom:14px;">Add New Car</h2>
+            <form onsubmit="submitNewCar(event)">
+                <div class="form-group"><label>ឈ្មោះឡាន (Car Title)</label><input type="text" id="carTitle" required placeholder="ឧ. Audi RS6 ឬ Toyota Camry"></div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                    <div class="form-group"><label>ឆ្នាំផលិត (Year)</label><input type="number" id="carYear" required value="2025"></div>
+                    <div class="form-group"><label>តម្លៃ ($ Price)</label><input type="number" step="0.01" id="carPrice" required placeholder="45000"></div>
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                    <div class="form-group"><label>អ្នកលក់ (Seller)</label><input type="text" id="carSeller" required placeholder="Sokleng"></div>
+                    <div class="form-group"><label>ពណ៌ (Color)</label><input type="text" id="carColor" placeholder="Metallic Blue"></div>
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                    <div class="form-group"><label>ម៉ាស៊ីន (Engine)</label><input type="text" id="carEngine" placeholder="2.0L Turbo"></div>
+                    <div class="form-group"><label>ចម្ងាយបើកបរ (Mileage)</label><input type="text" id="carMileage" placeholder="5,000 km"></div>
+                </div>
+                <div class="form-group"><label>តំណភ្ជាប់រូបភាព (Image URL)</label><input type="url" id="carImage" placeholder="https://images.unsplash.com/..."></div>
+                <div class="form-group">
+                    <label>រៀបរាប់អំពីឡាន (Description)</label>
+                    <textarea id="carDescription" rows="3" style="width:100%;padding:10px;border:1px solid var(--border-color);border-radius:8px;font-family:inherit;" placeholder="សរសេរព័ត៌មានលម្អិតអំពីស្ថានភាពឡាន..."></textarea>
+                </div>
+                <button type="submit" class="btn-signin" style="width:100%;">Save Car</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="/js/app.js"></script>
+    <script>
+        let savedOnly = false;
+        const urlParams = new URLSearchParams(window.location.search);
+        const searchBox = document.getElementById('listingSearchInput');
+        if (urlParams.get('q')) searchBox.value = urlParams.get('q');
+
+        async function loadCars() {
+            const q = encodeURIComponent(searchBox.value.trim());
+            const res = await fetch(`/api/cars?q=${q}&savedOnly=${savedOnly}`);
+            const cars = await res.json();
+            const grid = document.getElementById('carGrid');
+
+            if (!cars.length) {
+                grid.innerHTML = `<p style="color:var(--text-gray);">No cars found.</p>`;
+                return;
+            }
+grid.innerHTML = cars.map(car => `
+                <div class="car-card" style="cursor:pointer;" onclick="window.location.href='/car-detail?id=${car.id}'">
+                    <img src="${car.image}" alt="${car.title}" class="car-img">
+                    <div class="car-details">
+                        <div class="seller-row">
+                            <div class="seller-info">
+                                <img src="${car.avatar}" alt="${car.seller}" class="seller-avatar">
+                                <span class="seller-name">${car.seller}</span>
+                            </div>
+                            <button class="bookmark-icon ${car.saved ? 'saved' : ''}" onclick="event.stopPropagation(); toggleBookmark(${car.id})">
+                                <i class="${car.saved ? 'fa-solid' : 'fa-regular'} fa-bookmark"></i>
+                            </button>
+                        </div>
+                        <div class="car-title">${car.title} <span style="font-size:12px;font-weight:500;color:var(--text-gray);">(${car.year})</span></div>
+                        <div class="car-specs">
+                            <span><i class="fa-solid fa-car-side"></i> ${car.bodyType}</span>
+                            <span><i class="fa-solid fa-gears"></i> ${car.transmission}</span>
+                            <span><i class="fa-solid fa-gas-pump"></i> ${car.fuel}</span>
+                        </div>
+                        <div class="car-price">$ ${Number(car.price).toLocaleString()}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        async function toggleBookmark(id) {
+            await fetch(`/api/cars/${id}/bookmark`, { method: 'PATCH' });
+            loadCars();
+        }
+
+        function toggleSavedFilter() {
+            savedOnly = !savedOnly;
+            document.getElementById('filterLabel').innerText = savedOnly ? 'Filter by: Saved' : 'Filter by: All';
+            loadCars();
+        }
+
+        function openAddCarModal() { document.getElementById('addCarModal').classList.add('open'); }
+        function closeAddCarModal() { document.getElementById('addCarModal').classList.remove('open'); }
+        
+        async function submitNewCar(e) {
+            e.preventDefault();
+            await fetch('/api/cars', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    title: document.getElementById('carTitle').value,
+                    year: document.getElementById('carYear').value,
+                    price: document.getElementById('carPrice').value,
+                    seller: document.getElementById('carSeller').value,
+                    color: document.getElementById('carColor').value,
+                    engine: document.getElementById('carEngine').value,
+                    mileage: document.getElementById('carMileage').value,
+                    image: document.getElementById('carImage').value,
+                    description: document.getElementById('carDescription').value
+                })
+            });
+            e.target.reset();
+            closeAddCarModal();
+            loadCars();
+        }
+
+        searchBox.addEventListener('keyup', loadCars);
+        loadCars();
+    </script>
+</body>
+</html>
